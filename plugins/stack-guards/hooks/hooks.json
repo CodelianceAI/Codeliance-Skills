@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*save_issue",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project --quiet python -I \"${CLAUDE_PLUGIN_ROOT}/hooks/stack_guards.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

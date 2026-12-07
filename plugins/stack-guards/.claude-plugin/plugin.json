@@ -1,0 +1,9 @@
+{
+  "name": "stack-guards",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yoni Lavi",
+    "email": "yoni@codeliance.com"
+  },
+  "description": "Refuses tool calls that break shared repo rules: safe-push.sh behind an operator, hook bypasses, bare python, zsh $VAR: modifiers, .env over ssh; Linear issue creation always asks."
+}

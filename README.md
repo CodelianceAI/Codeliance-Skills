@@ -48,6 +48,12 @@ A hook that refuses any Bash command running `safe-push.sh` behind a pipe, redir
 
 See [plugins/safe-push-guard/README.md](plugins/safe-push-guard/README.md).
 
+### stack-guards
+
+Refuses tool calls that break rules shared across a set of repos: `safe-push.sh` behind a shell operator, git hook bypasses (`--no-verify`, `commit -n`, `SKIP=`), bare `python`/`pip` instead of `uv run`, unbraced zsh `$VAR:x` modifiers, and `.env` files read over ssh. Creating a Linear issue always asks. Supersedes safe-push-guard. Enable per repo with `"enabledPlugins": { "stack-guards@codeliance-skills": true }`. Needs `uv`.
+
+See [plugins/stack-guards/README.md](plugins/stack-guards/README.md).
+
 ## License
 
 [MIT](LICENSE), except the third-party code vendored under `plugins/c4-architecture/viewer/vendor/`, which keeps its own licenses (in the files beside it).
