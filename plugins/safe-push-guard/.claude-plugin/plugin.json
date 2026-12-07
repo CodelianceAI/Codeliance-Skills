@@ -1,0 +1,9 @@
+{
+  "name": "safe-push-guard",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yoni Lavi",
+    "email": "yoni@codeliance.com"
+  },
+  "description": "Refuses a Bash call that runs safe-push.sh behind a pipe, redirect, chain, background or substitution, so its progress stays visible."
+}

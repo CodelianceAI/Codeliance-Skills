@@ -42,6 +42,12 @@ Requires Claude Code v2.1.287 or later. Mods run inside Claude Code with your pe
 
 See [plugins/continue-session/README.md](plugins/continue-session/README.md) for full documentation.
 
+### safe-push-guard
+
+A hook that refuses any Bash command running `safe-push.sh` behind a pipe, redirect, chain, background `&` or command substitution, so the script's progress stays visible while it blocks. Enable it per repo with `"enabledPlugins": { "safe-push-guard@codeliance-skills": true }` in `.claude/settings.json`. Needs `uv`.
+
+See [plugins/safe-push-guard/README.md](plugins/safe-push-guard/README.md).
+
 ## License
 
 [MIT](LICENSE), except the third-party code vendored under `plugins/c4-architecture/viewer/vendor/`, which keeps its own licenses (in the files beside it).
