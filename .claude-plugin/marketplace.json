@@ -29,16 +29,6 @@
       }
     },
     {
-      "name": "safe-push-guard",
-      "source": "./plugins/safe-push-guard",
-      "description": "Refuses a Bash call that runs safe-push.sh behind a pipe, redirect, chain, background or substitution, so its progress stays visible.",
-      "version": "0.1.0",
-      "author": {
-        "name": "Yoni Lavi",
-        "email": "yoni@codeliance.com"
-      }
-    },
-    {
       "name": "stack-guards",
       "source": "./plugins/stack-guards",
       "description": "Refuses tool calls that break shared repo rules: safe-push.sh behind an operator, hook bypasses, bare python, zsh $VAR: modifiers, .env over ssh; Linear issue creation always asks.",

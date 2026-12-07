@@ -42,15 +42,9 @@ Requires Claude Code v2.1.287 or later. Mods run inside Claude Code with your pe
 
 See [plugins/continue-session/README.md](plugins/continue-session/README.md) for full documentation.
 
-### safe-push-guard
-
-A hook that refuses any Bash command running `safe-push.sh` behind a pipe, redirect, chain, background `&` or command substitution, so the script's progress stays visible while it blocks. Enable it per repo with `"enabledPlugins": { "safe-push-guard@codeliance-skills": true }` in `.claude/settings.json`. Needs `uv`.
-
-See [plugins/safe-push-guard/README.md](plugins/safe-push-guard/README.md).
-
 ### stack-guards
 
-Refuses tool calls that break rules shared across a set of repos: `safe-push.sh` behind a shell operator, git hook bypasses (`--no-verify`, `commit -n`, `SKIP=`), bare `python`/`pip` instead of `uv run`, unbraced zsh `$VAR:x` modifiers, and `.env` files read over ssh. Creating a Linear issue always asks. Supersedes safe-push-guard. Enable per repo with `"enabledPlugins": { "stack-guards@codeliance-skills": true }`. Needs `uv`.
+Refuses tool calls that break rules shared across a set of repos: `safe-push.sh` behind a shell operator, git hook bypasses (`--no-verify`, `commit -n`, `SKIP=`), bare `python`/`pip` instead of `uv run`, unbraced zsh `$VAR:x` modifiers, and `.env` files read over ssh. Creating a Linear issue always asks. Enable per repo with `"enabledPlugins": { "stack-guards@codeliance-skills": true }`. Needs `uv`.
 
 See [plugins/stack-guards/README.md](plugins/stack-guards/README.md).
 
