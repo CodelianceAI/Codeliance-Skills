@@ -23,6 +23,12 @@ repos:
             |tests/(test-viewer\.sh|fixtures/viewer/)
             |skills/c4-architecture/examples/example-workspace\.dsl
           )
+      - id: pin-diff-tests
+        name: pin-diff test suite
+        entry: bash plugins/c4-architecture/tests/test-pin-diff.sh
+        language: system
+        pass_filenames: false
+        files: ^plugins/c4-architecture/(scripts/pin-diff\.py|tests/test-pin-diff\.sh)$
       - id: continue-session-tests
         name: continue-session validate and test suite
         entry: bash -c 'claude plugin validate plugins/continue-session && claude plugin test plugins/continue-session'

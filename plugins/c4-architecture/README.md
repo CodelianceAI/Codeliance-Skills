@@ -48,7 +48,7 @@ Neither tool is required. The skill generates a valid `workspace.dsl` file that 
 Run `/c4` inside Claude Code. The skill reads the current project and produces a C4 architecture model.
 
 - **`/c4`** or **`/c4 full`** — scan the entire codebase and generate a complete workspace from scratch.
-- **`/c4 update`** — read the existing `architecture/workspace.dsl`, diff against the current codebase, and apply targeted edits for what changed. Preserves comments, formatting, and manual adjustments.
+- **`/c4 update`** — read the existing `architecture/workspace.dsl`, diff against the current codebase, and apply targeted edits for what changed. Preserves comments, formatting, and manual adjustments. In a repository whose components are git submodules, it reads each submodule's history between its old and new pins (`scripts/pin-diff.py`), since the superproject's own diff shows only that a pin moved.
 
 **Primary output:** `architecture/workspace.dsl` — committed to the repository as the architecture source of truth.
 
@@ -171,6 +171,7 @@ c4-architecture/
 │   ├── check-ast.py
 │   ├── check-sources.sh
 │   ├── check-viewer.js
+│   ├── pin-diff.py                     # Structural changes behind submodule pin moves
 │   └── render.sh
 ├── viewer/                             # Copied into every built viewer
 │   ├── index.html
@@ -189,6 +190,7 @@ c4-architecture/
 ├── tests/
 │   ├── test-check-sources.sh           # Test suite for source validation
 │   ├── test-viewer.sh                  # Test suite for the viewer build and check
+│   ├── test-pin-diff.sh                # Test suite for pin-diff.py
 │   └── fixtures/                       # DSL, source and export fixtures
 └── README.md
 ```
@@ -198,6 +200,7 @@ Run the test suites manually from the plugin root:
 ```bash
 bash tests/test-check-sources.sh
 bash tests/test-viewer.sh
+bash tests/test-pin-diff.sh
 ```
 
 The test suites also run automatically via a [pre-commit](https://pre-commit.com/) hook whenever the validation scripts or test fixtures change. To set it up:

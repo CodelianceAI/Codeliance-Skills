@@ -295,6 +295,14 @@ If the user doesn't specify a range, compare against the last commit that touche
 git log -1 --format=%H -- architecture/workspace.dsl
 ```
 
+**Submodules.** If the repository has submodules (`git submodule status` lists any), the diff above shows only that a pin moved, never what changed inside it. Run the bundled script instead, from the repository root, over the same range:
+
+```bash
+uv run --script <skill-plugin-dir>/scripts/pin-diff.py [--from REV] [--to REV] architecture/workspace.dsl
+```
+
+It reports every submodule as unchanged, moved with structural changes, moved with none, new, removed or unreadable, and ends on a count that sums to the total. For each moved one it lists new and removed directories, added, removed and renamed code files (each marked with the model `source` covering it, or as outside every modelled source), modified seam files (Dockerfiles, compose files, Terraform, dependency manifests, API schemas), deleted model sources, and the line changes of any `!include` fragment the workspace pulls from it. Take each listed item through Step 3. An **unreadable** submodule (its old pin is missing from the local object store, or it is not initialised) exits 1: its changes are unknown, not absent. Rerun with `--fetch` or initialise it; never treat it as unchanged. Add project-specific seam patterns with `--seam GLOB`.
+
 ### Step 3 — Classify changes against the DSL impact table
 
 Use the table from "Keeping the DSL in Sync" as the decision framework:
