@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__.*save_issue",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",

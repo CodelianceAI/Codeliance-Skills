@@ -10,7 +10,7 @@ commit message, an ssh payload).
 - bare-python: python and pip run through `uv run`.
 - zsh-modifier: `$VAR:x` is a zsh modifier; brace the variable.
 - server-env: no ssh, scp or rsync that names a .env file.
-- linear-create: creating a Linear issue always asks (its API cannot delete).
+- new-ticket: creating a GitHub issue always asks (its number can't be taken back).
 """
 
 import json
@@ -203,26 +203,44 @@ def bash_reason(command: str) -> str | None:
     return None
 
 
-# --- Linear ---------------------------------------------------------------------------
+# --- New tickets ----------------------------------------------------------------------
 
 
-def linear_reason(tool_name: str, tool_input: dict) -> str | None:
-    if not tool_name.endswith("save_issue") or tool_input.get("id"):
-        return None
-    return (
-        "Creating a Linear issue needs the user's yes first, even for one (the API "
-        "cannot delete). Ask, and if they agree, approve this prompt."
-    )
+def creates_issue(args: list[str]) -> bool:
+    """`gh issue create` (or `new`), or a POST to a repo's issues through `gh api`."""
+    repo = {i + 1 for i, a in enumerate(args) if a in {"-R", "--repo"}}  # its value can stand before the verb
+    words = [a for i, a in enumerate(args) if not a.startswith("-") and i not in repo]
+    if words[:1] == ["issue"]:
+        return words[1:2] in (["create"], ["new"]) and not {"--help", "-h"} & set(args)
+    if words[:1] != ["api"] or not any(re.search(r"(^|/)repos/[^/]+/[^/]+/issues$", w) for w in words):
+        return False
+    method = next((b for a, b in zip(args, args[1:]) if a in {"-X", "--method"}), None)
+    if method:
+        return method.upper() == "POST"
+    return any(a in {"-f", "-F", "--field", "--raw-field", "--input"} for a in args)
+
+
+def new_ticket_reason(command: str) -> str | None:
+    for _env, argv in simple_commands(tokenize(command.strip()) or []):
+        if argv and name(argv[0]) == "gh" and creates_issue(argv[1:]):
+            return (
+                "Creating a ticket needs the user's yes first, even for one (its number "
+                "can't be taken back). Ask, and if they agree, approve this prompt."
+            )
+    return None
 
 
 def decide(payload: dict) -> tuple[str, str] | None:
     tool = payload.get("tool_name") or ""
     tool_input = payload.get("tool_input") or {}
     if tool == "Bash":
-        reason = bash_reason(tool_input.get("command") or "")
-        return ("deny", reason) if reason else None
-    reason = linear_reason(tool, tool_input)
-    return ("ask", reason) if reason else None
+        command = tool_input.get("command") or ""
+        reason = bash_reason(command)
+        if reason:
+            return "deny", reason
+        reason = new_ticket_reason(command)
+        return ("ask", reason) if reason else None
+    return None
 
 
 def main() -> int:

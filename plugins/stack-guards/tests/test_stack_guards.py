@@ -139,13 +139,37 @@ def test_bash_denial_end_to_end():
     assert out["permissionDecision"] == "deny" and "uv run" in out["permissionDecisionReason"]
 
 
-def test_linear_create_asks_and_update_passes():
-    create = decision(run_hook({"tool_name": "mcp__linear-server__save_issue", "tool_input": {"title": "t", "team": "COD"}}))
-    assert create["permissionDecision"] == "ask"
-    update = run_hook({"tool_name": "mcp__linear-server__save_issue", "tool_input": {"id": "COD-1", "title": "t"}})
-    assert update.stdout == ""
-    other = run_hook({"tool_name": "mcp__linear-server__save_comment", "tool_input": {"body": "x"}})
-    assert other.stdout == ""
+@pytest.mark.parametrize("command", [
+    'gh issue create -R o/r --title "t" --body-file b.md',
+    "gh issue -R o/r create --title t",
+    "gh issue new",
+    "cd x && GH_TOKEN=y gh issue create --title t",
+    "gh api -X POST repos/o/r/issues -f title=t",
+    "gh api --method post /repos/o/r/issues --input b.json",
+    "gh api repos/o/r/issues -f title=t",
+])
+def test_a_new_ticket_asks(command):
+    out = decision(run_hook({"tool_name": "Bash", "tool_input": {"command": command}}))
+    assert out["permissionDecision"] == "ask" and "user's yes" in out["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize("command", [
+    "gh issue view 5 -R o/r --comments",
+    "gh issue comment 5 --body create",
+    "gh issue list --search create",
+    "gh issue create --help",
+    "gh api repos/o/r/issues",
+    "gh api -X GET repos/o/r/issues -f state=open",
+    "gh api -X POST repos/o/r/issues/5/labels -f x=y",
+    'git commit -m "gh issue create asks"',
+])
+def test_other_ticket_commands_pass(command):
+    assert run_hook({"tool_name": "Bash", "tool_input": {"command": command}}).stdout == ""
+
+
+def test_a_refused_rule_comes_before_the_ask():
+    out = decision(run_hook({"tool_name": "Bash", "tool_input": {"command": "python x.py; gh issue create -t x"}}))
+    assert out["permissionDecision"] == "deny"
 
 
 def test_unreadable_input_is_reported_not_silent():
